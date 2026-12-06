@@ -83,6 +83,7 @@ main{max-width:980px;margin:0 auto;padding:20px 16px 60px;}
 .bottom{text-align:center;padding:10px 20px 50px;color:var(--text-dim);font-size:13px;}
 
 /* overlay / modal */
+.overlay[hidden], .lightbox[hidden]{display:none;}
 .overlay{
   position:fixed;inset:0;
   background:rgba(5,6,20,.78);
