@@ -19,7 +19,100 @@ case 'video':el.innerHTML=`${x.poster?`<img src="${asset(day,x.poster)}" alt="Vi
 case 'audio':el.innerHTML=x.file?`<p>Un audio para ti ♡</p><audio controls preload="metadata" src="${asset(day,x.file)}"></audio>`:'<p class="caption">Este audio no venía incluido en los archivos recibidos.</p>';break;
 case 'secret':el.innerHTML=`<button class="action" id="reveal">Abrir mensaje secreto 💌</button><div class="secret" id="secret" hidden><strong>${esc(x.title)}</strong><p>${esc(x.text)}</p></div>`;el.querySelector('#reveal').onclick=()=>{el.querySelector('#secret').hidden=false;el.querySelector('#reveal').remove();};break;
 case 'quiz':(x.questions||[]).forEach(q=>{el.innerHTML+=`<h3>${esc(q.q)}</h3>`;const wrap=document.createElement('div');q.options.forEach((o,i)=>{const btn=document.createElement('button');btn.className='option';btn.textContent=o;btn.onclick=()=>{[...wrap.children].forEach(v=>v.disabled=true);btn.classList.add(i===q.correct?'correct':'wrong');if(i!==q.correct)wrap.children[q.correct].classList.add('correct');const p=document.createElement('p');p.textContent=i===q.correct?'¡Esa es! 💗':'Casi… mira cuál era la respuesta correcta.';wrap.appendChild(p);};wrap.appendChild(btn);});el.appendChild(wrap);});break;
-case 'puzzle':el.innerHTML=`<p>Toca la imagen para descubrirla ✨</p><div class="puzzle"><img src="${asset(day,x.file)}" alt="Rompecabezas" style="filter:blur(12px)"></div><button class="action">Revelar imagen</button>`;el.querySelector('button').onclick=()=>{el.querySelector('img').style.filter='none';el.querySelector('button').remove();};break;
+
+case 'puzzle': {
+  const src = asset(day, x.file);
+  let pieces = [0,1,2,3,4,5,6,7,8];
+  let selected = null;
+  let dragged = null;
+
+  // Mezclar las piezas
+  for (let i = pieces.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+  }
+  if (pieces.every((v, i) => v === i)) {
+    [pieces[0], pieces[1]] = [pieces[1], pieces[0]];
+  }
+
+  el.innerHTML = `
+    <p>¡Reconstruye nuestra foto! 💗</p>
+    <p style="font-size:14px">Toca dos piezas para intercambiarlas o arrástralas para ordenarlas.</p>
+    <div class="puzzle-board" style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:360px;margin:15px auto;touch-action:pan-y"></div>
+    <p class="puzzle-status" style="text-align:center">¡Tú puedes! 🥰</p>
+  `;
+
+  const board = el.querySelector('.puzzle-board');
+  const status = el.querySelector('.puzzle-status');
+
+  function render() {
+    board.innerHTML = '';
+
+    pieces.forEach((piece, position) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.draggable = true;
+      tile.style.cssText = `
+        aspect-ratio:1;
+        border: ${selected === position ? '4px solid #ff4f91' : '1px solid white'};
+        border-radius:5px;
+        padding:0;
+        background-image:url("${src}");
+        background-size:300% 300%;
+        background-position:${(piece % 3) * 50}% ${Math.floor(piece / 3) * 50}%;
+        cursor:grab;
+        min-width:0;
+      `;
+      tile.dataset.position = position;
+      board.appendChild(tile);
+    });
+
+    if (pieces.every((v, i) => v === i)) {
+      status.textContent = '¡Lo lograste! Reconstruiste nuestra foto. 🥹💗';
+      board.style.pointerEvents = 'none';
+    }
+  }
+
+  function swap(a, b) {
+    if (a === b) return;
+    [pieces[a], pieces[b]] = [pieces[b], pieces[a]];
+    selected = null;
+    render();
+  }
+
+  board.addEventListener('click', e => {
+    const tile = e.target.closest('button');
+    if (!tile) return;
+    const position = Number(tile.dataset.position);
+
+    if (selected === null) {
+      selected = position;
+      render();
+    } else {
+      swap(selected, position);
+    }
+  });
+
+  board.addEventListener('dragstart', e => {
+    const tile = e.target.closest('button');
+    if (tile) dragged = Number(tile.dataset.position);
+  });
+
+  board.addEventListener('dragover', e => e.preventDefault());
+
+  board.addEventListener('drop', e => {
+    e.preventDefault();
+    const tile = e.target.closest('button');
+    if (tile && dragged !== null) {
+      swap(dragged, Number(tile.dataset.position));
+      dragged = null;
+    }
+  });
+
+  render();
+  break;
+}
+
 case 'reasons':el.innerHTML=`<h3>Razones por las que te quiero</h3><ol>${(x.items||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`;break;
 case 'voucher':el.innerHTML=`<div class="voucher"><strong>${esc(x.emoji||'🎟️')} ${esc(x.title)}</strong><p>${esc(x.description)}</p><small>Un vale especial para ti</small></div>`;break;
 case 'letter':el.innerHTML=`<div class="secret">${esc(x.text).replace(/\n/g,'<br><br>')}</div>`;break;
