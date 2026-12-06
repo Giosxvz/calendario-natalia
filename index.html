@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de Adviento</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="snow" aria-hidden="true"></div>
+
+  <header class="top">
+    <h1 id="titulo">Calendario de Adviento</h1>
+    <p id="subtitulo">Un regalo para abrir cada día</p>
+  </header>
+
+  <main>
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <footer class="bottom">
+    <p id="pie"></p>
+  </footer>
+
+  <!-- Modal -->
+  <div id="overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <button id="cerrar" class="cerrar" aria-label="Cerrar">✕</button>
+      <h2 id="modalTitulo">Día</h2>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox para galerías -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lightbox-cerrar" aria-label="Cerrar imagen">✕</button>
+    <button class="lightbox-prev" aria-label="Anterior">‹</button>
+    <img id="lightboxImg" src="" alt="">
+    <button class="lightbox-next" aria-label="Siguiente">›</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
